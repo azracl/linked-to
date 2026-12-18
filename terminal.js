@@ -5,7 +5,7 @@ const ACH={
   bloody:["Surprise","that's me right now..."],
   party:["Party Animal","you found the fun button."]
 };
-const HID=["bloody","party","n1","n2","ex"];
+const HID=["bloody","party","n1","ex"];
 let got=[];try{got=JSON.parse(localStorage.azra||"[]")}catch(e){}
 const idTpl=($("#load .id")||window.__idTpl).cloneNode(true);
 document.body.insertAdjacentHTML("beforeend",`
@@ -31,6 +31,8 @@ function rain(){const c=ov(),x=c.getContext("2d"),y=Array(Math.ceil(c.width/16))
   const stop=()=>{clearInterval(id);c.remove();removeEventListener("keydown",k)},k=e=>e.key=="Escape"&&stop();addEventListener("keydown",k);setTimeout(stop,7000)}
 function confetti(){const c=ov(),x=c.getContext("2d"),P=Array.from({length:90},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,r:5+Math.random()*9,a:0,c:["#6fb3ff","#2f6bff","#fff","#9cc7ff"][Math.random()*4|0]}));
   let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.08;x.fillStyle=p.c;star(x,p.x,p.y,p.r,p.a)});if(++n<280)requestAnimationFrame(f);else c.remove()})()}
+function hearts(){const c=ov(),x=c.getContext("2d"),P=Array.from({length:40},()=>({x:Math.random()*c.width,y:c.height+Math.random()*c.height*.5,v:1+Math.random()*2.5,s:10+Math.random()*22,p:Math.random()*6}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(o=>{o.y-=o.v;x.globalAlpha=Math.max(0,Math.min(1,o.y/c.height+.2));x.fillStyle="#ff6b8a";const px=o.x+Math.sin(n/30+o.p)*14,s=o.s;x.beginPath();x.moveTo(px,o.y+s*.3);x.bezierCurveTo(px-s,o.y-s*.4,px-s*.6,o.y-s,px,o.y-s*.5);x.bezierCurveTo(px+s*.6,o.y-s,px+s,o.y-s*.4,px,o.y+s*.3);x.fill()});x.globalAlpha=1;if(++n<300)requestAnimationFrame(f);else c.remove()})()}
 async function nuke(){
   await say(["removing /home/azra/photos ...","removing /home/azra/links ...","removing /system ..."],400);
   for(const e of [...document.querySelectorAll("main>*")]){e.style.transition="all .4s";e.style.opacity=0;e.style.filter="blur(6px)";e.style.transform="translateY(20px) skewX(8deg)";await wait(380)}
@@ -43,12 +45,18 @@ async function talk(L,gap=900){for(let i=0;i<L.length;i++){const p=document.crea
 const glitch=async()=>{const r=document.documentElement.classList;r.add("glitch");await wait(900);r.remove("glitch")};
 const cmd={__proto__:null,
   start:async()=>{if(started)return say("already started. type 'help'.");started=1;await talk(["hi. welcome to azra-link.","glad you found your way here.","feel free to poke around. a few things in here are hidden.","type 'help' to see what you can do."])},
-  help:()=>say(["commands:","  help      this list","  dark      lights off","  revert    back to normal","  profile   show my badge","  camera    photo booth","  open      open a link","  date      what day is it","  history   past commands","  exit","  ls        look around","  sudo","  matrix","  ping azra","  neofetch","  whoami","  rm -rf /","  clear",`secrets found: ${HID.filter(k=>got.includes(k)).length}/${HID.length}`]),
+  help:()=>say(["commands:","  help      this list","  dark      lights off","  revert    back to normal","  profile   show my badge","  open      open a link","  date      what day is it","  history   past commands","  exit","  ls        look around","  sudo","  matrix","  ping azra","  neofetch","  whoami","  rm -rf /","  clear",`secrets found: ${HID.filter(k=>got.includes(k)).length}/${HID.length}`]),
   dark:async()=>{theme("dark");await say("lights off.")},
   revert:async()=>{document.documentElement.classList.remove("old");const u=$("#uc");if(u)u.remove();theme("");await say("back to normal.")},
   clear:async()=>{out.textContent=""},
-  camera:async()=>{if(window.openBooth){openBooth();await say("opening photo booth...")}else await say("camera: unavailable.")},
-  date:()=>say(new Date().toLocaleString("id-ID",{dateStyle:"full",timeStyle:"medium"})),
+  booth:async()=>{const h=document.documentElement.classList;if(!window.openBooth)return say("booth: unavailable.");if(h.contains("bo")){openBooth();return say("opening photo booth...")}h.add("bo");await say(["photo booth unlocked.","it's at the bottom of the page. type 'booth' again to open it."])},
+  date:async()=>{
+    await talk(["a date... with me?","ayoo..."],700);
+    await say(["  [1] iyaa, ayoo","  [0] umm... maksudku, tanggal hari ini loh"]);
+    let v;for(;;){v=await ask("1/0:",0);if(v==null)return say("...you left me hanging.");v=v.trim();if(v=="1"||v=="0")break;bad("type 1 or 0.")}
+    await say("> "+(v=="1"?"iyaa, ayoo":"umm... maksudku, tanggal hari ini loh"));
+    if(v=="1"){hearts();await talk(["...wait. you actually said yes?","o-okay. don't laugh.","table for two. candles. a song you haven't heard yet.","i'll pick you up at 8. wear something nice."],1200)}
+    else{await talk(["ohh... k-kirain.","yauda..."],1000);await say(new Date().toLocaleString("en-US",{dateStyle:"full",timeStyle:"medium"}))}},
   history:async()=>{if(!hist.length)return say("no history yet.");await say(hist.map((h,i)=>` ${i+1}  ${h}`))},
   exit:()=>say("nice try. you live here now."),
   send:()=>send(),
@@ -124,10 +132,10 @@ async function lockdown(){
   sm.textContent="CONNECTION LOST";await wait(700);
   L.classList.add("out");await wait(600);L.remove();
   document.documentElement.classList.add("broken")}
-const PUB=["help","dark","revert","profile","camera","ls","sudo","matrix","ping azra","neofetch","whoami","date","history","clear","exit","start","open ig","open instagram","open spotify","open linkedin","open mail"];
+const PUB=["help","dark","revert","profile","ls","sudo","matrix","ping azra","neofetch","whoami","date","history","clear","exit","start","open ig","open instagram","open spotify","open linkedin","open tiktok","open mail"];
 async function openCmd(a){
-  const L=CONFIG.links,t=Object.assign(Object.create(null),{ig:["Instagram",L[0].url],instagram:["Instagram",L[0].url],spotify:["Spotify",L[1].url],linkedin:["LinkedIn",L[2].url],github:["GitHub",CONFIG.github],mail:["Mail","mailto:"+CONFIG.email]})[a];
-  if(!t)return say(["open what?","  ig  spotify  linkedin  mail"]);
+  const L=CONFIG.links,t=Object.assign(Object.create(null),{ig:["Instagram",L[0].url],instagram:["Instagram",L[0].url],spotify:["Spotify",L[1].url],linkedin:["LinkedIn",L[2].url],tiktok:["TikTok",L[3].url],github:["GitHub",CONFIG.github],mail:["Mail","mailto:"+CONFIG.email]})[a];
+  if(!t)return say(["open what?","  ig  spotify  linkedin  tiktok  mail"]);
   await say(`opening ${t[0]}...`);
   if(a=="mail")location.href=t[1];else window.open(t[1],"_blank","noopener")}
 function complete(){

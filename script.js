@@ -13,7 +13,8 @@ const CONFIG={
      android:"intent://instagram.com/_u/chrxst_____/#Intent;package=com.instagram.android;scheme=https;end"},
     {icon:"sp",title:"Spotify",sub:"liat playlist gue di sini ya",url:"https://open.spotify.com/user/31r24m3fdqfnmw7q6l6mtcny7ysy",
      ios:"spotify:user:31r24m3fdqfnmw7q6l6mtcny7ysy",android:"spotify:user:31r24m3fdqfnmw7q6l6mtcny7ysy"},
-    {icon:"in",title:"LinkedIn",sub:"Pengalaman & koneksi",url:"https://www.linkedin.com/in/chrxstiansumarxuw"}
+    {icon:"in",title:"LinkedIn",sub:"Pengalaman & koneksi",url:"https://www.linkedin.com/in/chrxstiansumarxuw"},
+    {icon:"tt",title:"TikTok",sub:"@azracl",url:"https://www.tiktok.com/@azracl"}
   ]
 };
 
@@ -51,8 +52,8 @@ CONFIG.links.forEach((l,n)=>{
 
 const tick=()=>{
   const n=new Date();
-  $("#d").textContent=n.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
-  $("#t").textContent=n.toLocaleTimeString("id-ID",{hour12:false}).replace(/\./g,":");
+  $("#d").textContent=n.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+  $("#t").textContent=n.toLocaleTimeString("en-US",{hour12:true});
 };
 tick();setInterval(tick,1000);
 

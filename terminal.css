@@ -68,3 +68,8 @@ html.old main *{color:#000!important}
 html.old main a,html.old main a *{color:#00e!important;text-decoration:underline!important}
 html.old main .g,html.old .tk,html.old #term{background:#dfdfdf!important;border:2px outset #fff!important;color:#000!important}
 html.old svg{stroke:#000!important}
+
+/* booth button hidden on desktop until "booth" */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){html:not(.bo) .pbo{display:none}}
+html.bo .pbo{animation:pbi .6s both}
+@keyframes pbi{from{opacity:0;transform:scale(.8)}}
