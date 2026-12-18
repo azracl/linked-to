@@ -3,10 +3,12 @@ if(!matchMedia("(min-width:1000px) and (hover:hover) and (pointer:fine)").matche
 let skip=0;const $=s=>document.querySelector(s),sw=ms=>skip?0:wait(ms),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ACH={
   bloody:["Surprise","that's me right now..."],
-  party:["Party Animal","you found the fun button."]
+  party:["Party Animal","you found the fun button."],
+  spam:["Can't stop? keep going...","maksa banget ihhh!"]
 };
-const HID=["bloody","party","n1","ex"];
+const HID=["bloody","party","n1","ex","spam"];
 let got=[];try{got=JSON.parse(localStorage.azra||"[]")}catch(e){}
+if(got.includes("spam")){const h=$("main h1");if(h)h.textContent="Azrael"}
 const idTpl=($("#load .id")||window.__idTpl).cloneNode(true);
 document.body.insertAdjacentHTML("beforeend",`
 <aside id="term" class="g"><div class="th"><b></b><b></b><b></b></div><div id="to"></div><label class="pr"><span>$</span><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal"></label></aside>
@@ -42,14 +44,28 @@ async function nuke(){
   location.reload()}
 let started=0;
 async function talk(L,gap=900){for(let i=0;i<L.length;i++){const p=document.createElement("div");out.append(p);for(const ch of L[i]){if(skip){p.textContent=L[i];break}p.textContent+=ch;out.scrollTop=1e9;await wait(14)}out.scrollTop=1e9;if(i<L.length-1)await sw(gap)}}
-const glitch=async()=>{const r=document.documentElement.classList;r.add("glitch");await wait(900);r.remove("glitch")};
+const glitch=async(d=900)=>{const r=document.documentElement.classList;r.add("glitch");await wait(d);r.remove("glitch")};
+let pk=0;
+async function nag(){
+  pk++;
+  if(pk<3)return say("type 'start' to begin.");
+  if(pk==3)return talk(["hey... heyy! udah disuruh pencet start loh, malah spam"]);
+  if(pk==4)return talk(["...serius nih? ketik 'start' doang loh."]);
+  pk=0;await talk(["ihhh apa sih, ngga jelas banget, nih dah pake aja"]);
+  await glitch(3000);const h=$("main h1");if(h)h.textContent="Azrael";
+  started=1;ach("spam");await say("terminal unlocked. type 'help'.")}
 const cmd={__proto__:null,
   start:async()=>{if(started)return say("already started. type 'help'.");started=1;await talk(["hi. welcome to azra-link.","glad you found your way here.","feel free to poke around. a few things in here are hidden.","type 'help' to see what you can do."])},
   help:()=>say(["commands:","  help      this list","  dark      lights off","  revert    back to normal","  profile   show my badge","  open      open a link","  date      what day is it","  history   past commands","  exit","  ls        look around","  sudo","  matrix","  ping azra","  neofetch","  whoami","  rm -rf /","  clear",`secrets found: ${HID.filter(k=>got.includes(k)).length}/${HID.length}`]),
   dark:async()=>{theme("dark");await say("lights off.")},
   revert:async()=>{document.documentElement.classList.remove("old");const u=$("#uc");if(u)u.remove();theme("");await say("back to normal.")},
   clear:async()=>{out.textContent=""},
-  booth:async()=>{const h=document.documentElement.classList;if(!window.openBooth)return say("booth: unavailable.");if(h.contains("bo")){openBooth();return say("opening photo booth...")}h.add("bo");await say(["photo booth unlocked.","it's at the bottom of the page. type 'booth' again to open it."])},
+  booth:async()=>{const h=document.documentElement.classList;if(!window.openBooth)return say("booth: unavailable.");if(h.contains("bo")){openBooth();return say("opening photo booth...")}
+    await say("loading booth...");const p=document.createElement("div");out.append(p);
+    for(let i=0;i<=10;i++){p.textContent="["+"#".repeat(i)+".".repeat(10-i)+"] "+i*10+"%";out.scrollTop=1e9;await sw(i==6?500:200)}
+    await say(["booth ready.","look at the bottom of the page..."]);await sw(500);
+    h.add("bo");const tk=$(".tk");if(tk)tk.scrollIntoView({behavior:"smooth",block:"center"});
+    await say("type 'booth' again to open it.")},
   date:async()=>{
     await talk(["a date... with me?","ayoo..."],700);
     await say(["  [1] iyaa, ayoo","  [0] umm... maksudku, tanggal hari ini loh"]);
@@ -145,7 +161,7 @@ function complete(){
   if(p.length>v.length)inp.value=p;else if(m.length>1)say(m.join("   "))}
 async function run(raw){
   const c=raw.trim().toLowerCase().replace(/\s+/g," ");await say("$ "+raw);if(!c)return;
-  if(!started&&c!="start")return say("type 'start' to begin.");
+  if(!started&&c!="start")return nag();
   if(c=="open"||c.startsWith("open "))return openCmd(c.slice(5).trim());
   if(cmd[c])return cmd[c]();
   if(SEC()&&c.length<=48){const d=await unlock(norm(raw));if(d&&d.type=="t1")return n1(d);if(d&&d.type=="name")return n2(d)}
